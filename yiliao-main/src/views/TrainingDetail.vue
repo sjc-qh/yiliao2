@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   ArrowLeft,
@@ -15,13 +14,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { api } from "@/services/api";
 
 const route = useRoute();
 const router = useRouter();
-const loading = ref(true);
 
-const training = ref({
+const training = {
   id: route.params.id,
   title: "肩颈活动训练",
   category: "关节舒缓",
@@ -44,38 +41,14 @@ const training = ref({
   ],
   progress: 0,
   isPlaying: false,
-});
-
-async function loadTrainingDetail() {
-  loading.value = true;
-  try {
-    const response = await api.getVideoDetail(parseInt(route.params.id as string));
-    if (response.success && response.data) {
-      const data = response.data;
-      training.value = {
-        ...training.value,
-        title: data.title,
-        duration: data.duration,
-        description: data.description || training.value.description,
-      };
-    }
-  } catch (error) {
-    console.error("加载训练详情失败:", error);
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(() => {
-  loadTrainingDetail();
-});
+};
 
 function goBack() {
   router.back();
 }
 
 function togglePlay() {
-  training.value.isPlaying = !training.value.isPlaying;
+  training.isPlaying = !training.isPlaying;
 }
 
 function completeTraining() {

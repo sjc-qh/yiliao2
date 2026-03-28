@@ -1,32 +1,28 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { ArrowLeft, CheckCircle, Circle, Clock, Play } from "lucide-vue-next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { api } from "@/services/api";
 
 const router = useRouter();
-const loading = ref(true);
 
-const todayPlan = ref({
+const todayPlan = {
   date: "2026年3月26日",
   totalDuration: "35分钟",
   completedCount: 1,
   totalCount: 4,
   progress: 25,
-});
+};
 
-const trainingList = ref([
+const trainingList = [
   {
     id: "1",
     title: "肩颈活动训练",
     duration: "10分钟",
     order: 1,
     completed: true,
-    current: false,
   },
   {
     id: "2",
@@ -42,7 +38,6 @@ const trainingList = ref([
     duration: "15分钟",
     order: 3,
     completed: false,
-    current: false,
   },
   {
     id: "4",
@@ -50,28 +45,8 @@ const trainingList = ref([
     duration: "5分钟",
     order: 4,
     completed: false,
-    current: false,
   },
-]);
-
-async function loadTodayPlan() {
-  loading.value = true;
-  try {
-    const response = await api.getTodayPlan();
-    if (response.success && response.data) {
-      todayPlan.value = response.data;
-      trainingList.value = response.data.trainingList;
-    }
-  } catch (error) {
-    console.error("加载今日计划失败:", error);
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(() => {
-  loadTodayPlan();
-});
+];
 
 function goBack() {
   router.back();
@@ -82,7 +57,7 @@ function goToTraining(id: string) {
 }
 
 function startNextTraining() {
-  const next = trainingList.value.find((t) => !t.completed);
+  const next = trainingList.find((t) => !t.completed);
   if (next) {
     router.push(`/training/${next.id}`);
   }

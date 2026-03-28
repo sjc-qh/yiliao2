@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import {
   Activity,
@@ -15,19 +14,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { api } from "@/services/api";
 
 const router = useRouter();
-const loading = ref(true);
 
-const stats = ref({
+const stats = {
   totalDays: 12,
   totalMinutes: 180,
   currentStreak: 5,
   completionRate: 85,
-});
+};
 
-const records = ref([
+const records = [
   {
     date: "2026年3月26日",
     dayOfWeek: "周四",
@@ -71,61 +68,13 @@ const records = ref([
       { title: "站立平衡训练", duration: "8分钟", completed: true },
     ],
   },
-]);
-
-async function loadTrainingRecords() {
-  loading.value = true;
-  try {
-    const response = await api.getTrainingRecords(7);
-    if (response.success && response.data) {
-      const data = response.data;
-      const groupedRecords: typeof records.value = [];
-      
-      data.forEach(record => {
-        const existingDay = groupedRecords.find(r => r.date === record.date);
-        if (existingDay) {
-          existingDay.trainings.push({
-            title: record.title,
-            duration: record.duration,
-            completed: record.completed
-          });
-        } else {
-          groupedRecords.push({
-            date: record.date,
-            dayOfWeek: getDayOfWeek(record.date),
-            trainings: [{
-              title: record.title,
-              duration: record.duration,
-              completed: record.completed
-            }]
-          });
-        }
-      });
-      
-      records.value = groupedRecords;
-    }
-  } catch (error) {
-    console.error("加载训练记录失败:", error);
-  } finally {
-    loading.value = false;
-  }
-}
-
-function getDayOfWeek(dateStr: string): string {
-  const date = new Date(dateStr);
-  const days = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-  return days[date.getDay()];
-}
-
-onMounted(() => {
-  loadTrainingRecords();
-});
+];
 
 function goBack() {
   router.back();
 }
 
-function getTotalMinutes(day: (typeof records.value)[0]): number {
+function getTotalMinutes(day: (typeof records)[0]): number {
   return day.trainings.reduce((sum, t) => {
     const match = t.duration.match(/(\d+)/);
     return sum + (match ? parseInt(match[1], 10) : 0);
